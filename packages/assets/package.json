@@ -1,0 +1,43 @@
+{
+  "name": "@s2d/assets",
+  "version": "0.0.0",
+  "description": "Asset pipeline for spine2d: import PNG/SVG/PSD, trim, pack atlases, generate mipmaps, encode KTX2. Runs in a Web Worker.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker/asset-worker.d.ts",
+      "import": "./dist/worker/asset-worker.js"
+    }
+  },
+  "files": ["dist", "CONTRACT.md", "README.md"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@s2d/math": "workspace:*",
+    "ag-psd": "^25.0.0",
+    "comlink": "^4.4.2",
+    "ktx-parse": "^1.1.0"
+  },
+  "optionalDependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "tsup": "^8.3.5",
+    "vitest": "^2.1.4"
+  }
+}

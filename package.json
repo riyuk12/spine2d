@@ -1,0 +1,26 @@
+{
+  "name": "spine2d",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web-based motion graphics editor — Spine/Rive-class, WebGPU, mobile-first runtime",
+  "type": "module",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --parallel run build",
+    "dev": "pnpm --filter @s2d/editor dev",
+    "test": "pnpm -r --parallel run test",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "clean": "pnpm -r exec rm -rf dist node_modules .turbo"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4",
+    "tsup": "^8.3.5"
+  }
+}

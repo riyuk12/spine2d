@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MMP — 2D Skeletal Animation Editor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #1a1a1a;
+      color: #ddd;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    #app {
+      display: grid;
+      grid-template-rows: 36px 1fr 180px;
+      grid-template-columns: 200px 1fr 240px;
+      grid-template-areas:
+        "toolbar toolbar toolbar"
+        "left    canvas  right"
+        "left    timeline right";
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ── Toolbar (tab bar style) ────────────────────────────────────── */
+    #toolbar {
+      grid-area: toolbar;
+      background: #1e1e1e;
+      border-bottom: 1px solid #333;
+      display: flex;
+      align-items: stretch;
+      padding: 0;
+    }
+
+    /* Blender-style workspace tabs */
+    #tab-bar {
+      display: flex;
+      align-items: stretch;
+      border-right: 1px solid #333;
+      padding: 0 4px;
+      gap: 2px;
+    }
+    .tab-btn {
+      padding: 0 18px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #666;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #bbb; }
+    .tab-btn.active { color: #e0e0e0; border-bottom-color: #4a90d9; }
+
+    /* Tool buttons section */
+    #tools-area {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 8px;
+      border-right: 1px solid #333;
+    }
+    .tool-btn {
+      padding: 4px 10px;
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      border-radius: 4px;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 11px;
+      white-space: nowrap;
+      transition: background 0.1s;
+    }
+    .tool-btn:hover { background: #333; color: #ddd; }
+    .tool-btn.active { background: #1e3a5f; border-color: #3a6a9f; color: #7ab3e8; }
+
+    /* Right side actions */
+    #toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      padding: 0 10px;
+    }
+    #import-btn {
+      padding: 5px 14px;
+      background: #1e3a1a;
+      border: 1px solid #2a6a24;
+      border-radius: 4px;
+      color: #7ac870;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.1s;
+    }
+    #import-btn:hover { background: #274e22; }
+    #export-btn {
+      padding: 5px 14px;
+      background: #1a2e4a;
+      border: 1px solid #264a7a;
+      border-radius: 4px;
+      color: #6a9ed4;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.1s;
+    }
+    #export-btn:hover { background: #1e3a5f; }
+    #dump-logs-btn {
+      padding: 5px 14px;
+      background: #3a2a4a;
+      border: 1px solid #6a3a7a;
+      border-radius: 4px;
+      color: #c98ad4;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.1s;
+    }
+    #dump-logs-btn:hover { background: #4a2e5f; }
+
+    /* ── Left panel ─────────────────────────────────────────────────── */
+    #left-panel {
+      grid-area: left;
+      background: #1a1a1a;
+      border-right: 1px solid #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-section { border-bottom: 1px solid #2e2e2e; display: flex; flex-direction: column; }
+    .panel-header {
+      padding: 5px 10px;
+      background: #222;
+      font-size: 10px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .panel-header button {
+      background: none;
+      border: none;
+      color: #555;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+      transition: color 0.1s;
+    }
+    .panel-header button:hover { color: #e84a4a; }
+
+    .panel-list { overflow-y: auto; }
+    .panel-item {
+      padding: 4px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid #242424;
+      font-size: 12px;
+      color: #aaa;
+    }
+    .panel-item:hover { background: #252525; color: #ddd; }
+    .panel-item.selected { background: #1a2e45; color: #7ab3e8; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #4a90d9; flex-shrink: 0; }
+    .bone-dot { background: #e8a84a; }
+    .anim-dot { background: #4ae880; }
+
+    /* ── Canvas ─────────────────────────────────────────────────────── */
+    #canvas-wrap {
+      grid-area: canvas;
+      position: relative;
+      overflow: hidden;
+      background: #141414;
+    }
+    #gl-canvas, #overlay-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      display: block;
+    }
+    #gl-canvas { cursor: crosshair; }
+    #overlay-canvas { pointer-events: none; }
+    #compose-canvas, #compose-overlay {
+      position: absolute; top: 0; left: 0; display: none;
+    }
+    #compose-canvas { background: #141414; cursor: default; }
+    #compose-overlay { pointer-events: none; }
+
+    .hint {
+      position: absolute;
+      bottom: 10px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.65);
+      color: #999;
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1px solid #2e2e2e;
+    }
+
+    /* ── Right panel ────────────────────────────────────────────────── */
+    #right-panel {
+      grid-area: right;
+      background: #1a1a1a;
+      border-left: 1px solid #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top: region preview thumbnails */
+    #region-preview-section {
+      flex: 0 0 180px;
+      min-height: 80px;
+      border-bottom: 1px solid #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #region-previews {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-content: flex-start;
+    }
+
+    /* Preview thumbnails */
+    .preview-thumb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 3px;
+      border: 1px solid transparent;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .preview-thumb:hover { background: #252525; border-color: #333; }
+    .preview-thumb.selected { border-color: #4a90d9; background: #192a40; }
+    .preview-thumb canvas { border-radius: 3px; display: block; }
+    .preview-label {
+      font-size: 10px;
+      color: #666;
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .preview-thumb.selected .preview-label { color: #7ab3e8; }
+
+    /* Drag handle between preview and inspector */
+    #panel-resizer {
+      height: 4px;
+      background: #252525;
+      cursor: ns-resize;
+      flex-shrink: 0;
+      border-top: 1px solid #2e2e2e;
+      border-bottom: 1px solid #2e2e2e;
+      transition: background 0.1s;
+    }
+    #panel-resizer:hover { background: #3a6a9f; }
+
+    /* Bottom: inspector */
+    #inspector-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 60px;
+    }
+    #inspector-content { flex: 1; overflow-y: auto; }
+
+    .inspector-row {
+      display: flex;
+      align-items: center;
+      padding: 3px 10px;
+      gap: 6px;
+      border-bottom: 1px solid #242424;
+    }
+    .inspector-row label { color: #666; min-width: 56px; font-size: 11px; }
+    .inspector-row input[type="number"],
+    .inspector-row input[type="text"] {
+      flex: 1;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 3px;
+      color: #ddd;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .inspector-row input:focus { outline: none; border-color: #4a90d9; }
+    .inspector-row span { color: #ccc; font-size: 11px; }
+
+    /* ── Timeline ───────────────────────────────────────────────────── */
+    #timeline {
+      grid-area: timeline;
+      background: #181818;
+      border-top: 1px solid #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #timeline-toolbar {
+      padding: 4px 8px;
+      background: #1e1e1e;
+      border-bottom: 1px solid #2e2e2e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .tl-btn {
+      padding: 3px 10px;
+      background: #2a2a2a;
+      border: 1px solid #3a3a3a;
+      border-radius: 3px;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.1s;
+    }
+    .tl-btn:hover { background: #333; }
+    .tl-btn.active { background: #1e3a5f; border-color: #3a6a9f; color: #7ab3e8; }
+    #time-display { color: #7ab3e8; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 48px; }
+    #duration-input-wrap { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #666; }
+    #duration-input-wrap input {
+      width: 48px; background: #222; border: 1px solid #333; border-radius: 3px;
+      color: #ddd; padding: 2px 4px; font-size: 11px;
+    }
+
+    #timeline-body { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+    #timeline-labels { width: 150px; flex-shrink: 0; border-right: 1px solid #2e2e2e; overflow-y: auto; overflow-x: hidden; }
+    #timeline-tracks-wrap { flex: 1; position: relative; overflow: hidden; }
+    #timeline-ruler { height: 22px; background: #1e1e1e; border-bottom: 1px solid #2e2e2e; position: relative; cursor: pointer; user-select: none; }
+    #timeline-tracks { position: absolute; top: 22px; left: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; }
+    #timeline-scrubber {
+      position: absolute; top: 0; bottom: 0; width: 1px;
+      background: #e84a4a; pointer-events: none; z-index: 10; left: 0;
+    }
+    #timeline-scrubber::before {
+      content: '';
+      position: absolute; top: 0; left: -4px;
+      border: 5px solid transparent;
+      border-top-color: #e84a4a;
+    }
+    .track-label-row, .track-kf-row {
+      height: 22px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+    }
+    .track-label-row { padding: 0 8px; font-size: 10px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-kf-row { position: relative; }
+    .kf-diamond {
+      position: absolute;
+      width: 7px; height: 7px;
+      background: #e8c44a;
+      transform: rotate(45deg);
+      cursor: pointer;
+      top: 50%; margin-top: -3.5px; margin-left: -3.5px;
+    }
+    .kf-diamond:hover { background: #fff; }
+    .kf-diamond.selected { background: #e84a4a; }
+
+    /* ── Scrollbars ─────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #1a1a1a; }
+    ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Toolbar ── -->
+  <div id="toolbar">
+    <div id="tab-bar">
+      <button class="tab-btn active" data-mode="edit">Atlas</button>
+      <button class="tab-btn" data-mode="rig">Rig</button>
+      <button class="tab-btn" data-mode="animate">Animate</button>
+      <button class="tab-btn" data-mode="layout">Layout</button>
+    </div>
+    <div id="tools-area">
+      <span id="tool-buttons"></span>
+    </div>
+    <div id="toolbar-actions">
+      <button id="import-btn">&#9654; Import Atlas</button>
+      <button id="export-btn">&#8595; Export JSON</button>
+      <button id="dump-logs-btn" title="Copy last ~200 [mmp] log lines to clipboard">&#9783; Dump Logs</button>
+    </div>
+  </div>
+
+  <!-- ── Left panel ── -->
+  <div id="left-panel">
+    <div class="panel-section" style="flex:0 0 auto">
+      <div class="panel-header">Regions</div>
+      <div class="panel-list" id="region-list" style="max-height:120px"></div>
+    </div>
+    <div class="panel-section" style="flex:0 0 auto">
+      <div class="panel-header">
+        Bones
+        <button id="btn-del-bone" title="Delete selected bone">&#215;</button>
+      </div>
+      <div class="panel-list" id="bone-list" style="max-height:140px"></div>
+    </div>
+    <div class="panel-section" style="flex:0 0 auto">
+      <div class="panel-header">
+        Animations
+        <button id="btn-add-anim" title="New animation">+</button>
+      </div>
+      <div class="panel-list" id="anim-list" style="max-height:120px"></div>
+    </div>
+  </div>
+
+  <!-- ── Canvas ── -->
+  <div id="canvas-wrap">
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="overlay-canvas"></canvas>
+    <canvas id="compose-canvas"></canvas>
+    <canvas id="compose-overlay"></canvas>
+    <div class="hint" id="hint-text">Click "Import Atlas" to load a PNG, then draw regions in Atlas mode.</div>
+  </div>
+
+  <!-- ── Right panel ── -->
+  <div id="right-panel">
+    <!-- Region preview thumbnails (top, resizable) -->
+    <div id="region-preview-section">
+      <div class="panel-header">
+        Regions
+        <button id="btn-del-region" title="Delete selected region">&#215;</button>
+      </div>
+      <div id="region-previews"></div>
+    </div>
+
+    <!-- Drag handle -->
+    <div id="panel-resizer"></div>
+
+    <!-- Inspector (bottom) -->
+    <div id="inspector-section">
+      <div class="panel-header">Inspector</div>
+      <div id="inspector-content"></div>
+    </div>
+  </div>
+
+  <!-- ── Timeline ── -->
+  <div id="timeline">
+    <div id="timeline-toolbar">
+      <button class="tl-btn" id="btn-play">&#9654;</button>
+      <button class="tl-btn" id="btn-loop" title="Loop">&#8635;</button>
+      <button class="tl-btn" id="btn-add-kf">&#9670; Add KF</button>
+      <span id="time-display">0.00s</span>
+      <div id="duration-input-wrap">
+        Duration: <input type="number" id="anim-duration" value="2" min="0.1" step="0.1"> s
+      </div>
+    </div>
+    <div id="timeline-body">
+      <div id="timeline-labels"></div>
+      <div id="timeline-tracks-wrap">
+        <div id="timeline-ruler"></div>
+        <div id="timeline-tracks"></div>
+        <div id="timeline-scrubber"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<input type="file" id="file-atlas" accept="image/png,image/jpeg,image/webp" style="display:none">
+<input type="file" id="file-project" accept="application/json" style="display:none">
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

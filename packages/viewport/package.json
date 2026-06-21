@@ -1,0 +1,44 @@
+{
+  "name": "@s2d/viewport",
+  "version": "0.0.0",
+  "description": "Interactive editing surface for spine2d — WebGPU canvas with tool overlays, gizmos and pointer/keyboard tools.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "CONTRACT.md"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@s2d/document": "workspace:*",
+    "@s2d/editor-ui": "workspace:*",
+    "@s2d/math": "workspace:*",
+    "@s2d/mesh": "workspace:*",
+    "@s2d/renderer": "workspace:*",
+    "@s2d/skeleton": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@webgpu/types": "^0.1.70",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

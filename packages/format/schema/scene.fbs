@@ -1,0 +1,194 @@
+// .s2d FlatBuffers schema
+// -----------------------------------------------------------------------------
+// Binary scene description used by the spine2d runtime.
+//
+// Design goals:
+//   * Zero parsing at runtime — readers obtain typed views directly over the
+//     ArrayBuffer.
+//   * Compact — keyframes are 8 bytes each (vs ~32 bytes in JSON).
+//   * Forward-compatible — Header.version + flags allow rolling migrations.
+//
+// Quantization conventions (see src/quantize.ts for the canonical table):
+//   * Keyframe.time    — uint16 milliseconds, max ~65.5s per clip.
+//   * Keyframe.value   — int16 per channel, range depends on property:
+//                          rotation: -PI..PI
+//                          scale:     0..8
+//                          position:  -canvasMax..canvasMax (project setting)
+//   * Keyframe.tangent — int8 per axis, -1..1 normalised.
+//
+// All offsets / indices below are little-endian; FlatBuffers handles alignment.
+
+namespace s2d.fb;
+
+// -----------------------------------------------------------------------------
+// Header
+
+table Header {
+  /// Magic number "S2D\0" = 0x53324400 (little-endian uint32).
+  magic:uint32 = 1395934208;
+  /// Schema version. Bump on any breaking layout change.
+  version:uint16 = 1;
+  /// Bitfield. bit0 = atlas embedded (else external file ref).
+  flags:uint16 = 0;
+}
+
+// -----------------------------------------------------------------------------
+// Atlas
+
+/// Reference to a packed texture atlas (typically a sibling .ktx2 file).
+table AtlasRef {
+  filename:string;
+  width:uint16;
+  height:uint16;
+  /// 0 = RGBA8, 1 = BC7, 2 = ETC2, 3 = ASTC4x4 (extend as needed).
+  format:uint8;
+}
+
+// -----------------------------------------------------------------------------
+// Skeleton
+
+table Bone {
+  /// Index into Scene.bones; -1 for root.
+  parent:int16 = -1;
+  name:string;
+  length:float = 0;
+  /// 2x3 affine bind matrix in local space, row-major:
+  /// [ m00, m01, m02,    (m02 = tx)
+  ///   m10, m11, m12 ]   (m12 = ty)
+  /// Stored as 6 floats. Length must be exactly 6 at write time.
+  bindLocal:[float];
+}
+
+// -----------------------------------------------------------------------------
+// Meshes
+
+table Mesh {
+  /// Interleaved attributes [x, y, u, v] per vertex (Float32).
+  vertices:[float];
+  /// Triangle list (3 indices per triangle).
+  indices:[uint16];
+  /// 4 bone influences per vertex (b0,b1,b2,b3). Length = vertexCount * 4.
+  /// Empty when mesh is unskinned.
+  boneIndices:[uint8];
+  /// 4 weight bytes per vertex, normalized so the sum per vertex == 255.
+  /// Length matches boneIndices.
+  weights:[uint8];
+  /// Index into per-slot attachment list. Resolved via slot semantics.
+  attachmentRef:uint16 = 0;
+}
+
+// -----------------------------------------------------------------------------
+// Slots — draw-order entries that point at a mesh attachment.
+
+table Slot {
+  name:string;
+  /// Index into Scene.meshes; -1 for no default attachment.
+  defaultAttachment:int16 = -1;
+  /// 0 = normal, 1 = additive, 2 = multiply, 3 = screen.
+  blendMode:uint8 = 0;
+  /// 0xAABBGGRR packed.
+  color:uint32 = 4294967295;
+}
+
+// -----------------------------------------------------------------------------
+// Animation
+
+/// One keyframe sample. Up to 4 channels per frame (e.g. quaternion or
+/// translate+scale uniform). Channels not used by a property must be zero.
+/// 8-byte footprint (1 padding byte) — see CONTRACT.md.
+struct Keyframe {
+  /// Milliseconds since clip start. Max 65535 (~65.5s).
+  time:uint16;
+  /// 4 quantized channels (interpretation depends on track property).
+  value:[int16:4];
+  /// Incoming tangent (dx, dy) in -1..1 (int8).
+  tangentIn:[int8:2];
+  /// Outgoing tangent (dx, dy) in -1..1 (int8).
+  tangentOut:[int8:2];
+  /// 0 = stepped, 1 = linear, 2 = cubic Bezier, 3 = ease in/out.
+  interp:uint8;
+}
+
+table BoneTrack {
+  boneIdx:uint16;
+  /// 0 = translate, 1 = rotate, 2 = scale.
+  property:uint8;
+  keyframes:[Keyframe];
+}
+
+table DeformTrack {
+  meshIdx:uint16;
+  /// Sparse — only the vertices in this list are animated.
+  vertexIndices:[uint16];
+  /// Keyframe.value channels are int16 deltas from rest, x,y interleaved
+  /// across pairs of value channels when |vertexIndices| > 2.
+  keyframes:[Keyframe];
+}
+
+table EventTrack {
+  name:string;
+  /// Trigger frame times in milliseconds (sorted ascending).
+  frames:[uint16];
+}
+
+table Animation {
+  name:string;
+  /// Total clip duration in milliseconds.
+  duration:uint32;
+  boneTracks:[BoneTrack];
+  deformTracks:[DeformTrack];
+  eventTracks:[EventTrack];
+}
+
+// -----------------------------------------------------------------------------
+// State machine
+
+table Input {
+  name:string;
+  /// 0 = bool, 1 = number, 2 = trigger.
+  type:uint8;
+  defaultValue:float = 0;
+}
+
+table Transition {
+  /// Source state index.
+  from:uint16;
+  /// Destination state index.
+  to:uint16;
+  /// Crossfade duration in milliseconds.
+  duration:uint16;
+  /// Free-form expression, e.g. "speed > 0.5 && !isJumping".
+  condition:string;
+  interruptible:bool = true;
+}
+
+table State {
+  name:string;
+  /// Index into Scene.animations.
+  animationIdx:uint16;
+  loop:bool = true;
+}
+
+table StateMachine {
+  states:[State];
+  transitions:[Transition];
+  inputs:[Input];
+  defaultState:uint16 = 0;
+}
+
+// -----------------------------------------------------------------------------
+// Root
+
+table Scene {
+  header:Header;
+  atlas:AtlasRef;
+  bones:[Bone];
+  meshes:[Mesh];
+  slots:[Slot];
+  animations:[Animation];
+  stateMachine:StateMachine;
+}
+
+root_type Scene;
+file_identifier "S2D ";
+file_extension "s2d";

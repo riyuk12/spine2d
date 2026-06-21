@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+/**
+ * s2d-bench — headless perf-suite driver.
+ *
+ * Loads each canonical scene rung (1 / 10 / 100 / 500 elements), runs the
+ * bench against a runtime stub, and writes a JSON report.
+ *
+ * The real runtime is wired in via dynamic import once `@s2d/runtime`
+ * exposes a `createHeadlessRuntime()` factory. Until then this CLI runs
+ * against a no-op runtime so CI can validate the wiring end-to-end.
+ *
+ * Usage:
+ *   s2d-bench --out perf-results.json
+ *   s2d-bench --device pixel-6a --frames 600 --rungs 1,10,100
+ */
+
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import {
+  generateScene,
+  CANONICAL_RUNGS,
+  type CanonicalRung,
+} from '../dist/perf/scene-gen.js';
+import { runBench, summarizeResult, type BenchRuntime } from '../dist/perf/bench-runner.js';
+import { DEVICE_PROFILES, getProfile } from '../dist/perf/devices.js';
+
+interface Args {
+  out: string;
+  deviceIds: string[];
+  rungs: number[];
+  frames: number;
+  warmup: number;
+}
+
+function parseArgs(argv: string[]): Args {
+  const args: Args = {
+    out: 'perf-results.json',
+    deviceIds: DEVICE_PROFILES.map((d) => d.id),
+    rungs: [...CANONICAL_RUNGS],
+    frames: 300,
+    warmup: 30,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const v = argv[i + 1];
+    switch (a) {
+      case '--out':
+        args.out = v;
+        i++;
+        break;
+      case '--device':
+        args.deviceIds = v.split(',').map((s) => s.trim());
+        i++;
+        break;
+      case '--rungs':
+        args.rungs = v.split(',').map((s) => Number(s.trim()));
+        i++;
+        break;
+      case '--frames':
+        args.frames = Number(v);
+        i++;
+        break;
+      case '--warmup':
+        args.warmup = Number(v);
+        i++;
+        break;
+      case '-h':
+      case '--help':
+        process.stdout.write(
+          'Usage: s2d-bench [--out file.json] [--device id,...] [--rungs 1,10,100,500] [--frames N] [--warmup N]\n',
+        );
+        process.exit(0);
+    }
+  }
+  return args;
+}
+
+/**
+ * No-op runtime used until `@s2d/runtime` ships a headless factory.
+ * Simulates a 4ms CPU + 2ms GPU frame so the harness produces non-degenerate
+ * numbers that exercise the percentile + histogram code paths.
+ */
+function makeStubRuntime(): BenchRuntime {
+  return {
+    loadScene() {},
+    renderFrame() {
+      const cpuMs = 3 + Math.random() * 2;
+      const gpuMs = 1.5 + Math.random();
+      // Simulate the wall-clock cost too.
+      const end = performance.now() + (cpuMs + gpuMs) * 0.1; // scaled down so CI is fast
+      while (performance.now() < end) {
+        /* spin */
+      }
+      return { cpuMs, gpuMs };
+    },
+  };
+}
+
+async function tryLoadRealRuntime(): Promise<BenchRuntime | null> {
+  try {
+    // Optional: '@s2d/runtime' may not yet export this. Wrapped in try/catch.
+    const mod = (await import('@s2d/runtime').catch(() => null)) as
+      | { createHeadlessRuntime?: () => BenchRuntime }
+      | null;
+    if (mod && typeof mod.createHeadlessRuntime === 'function') {
+      return mod.createHeadlessRuntime();
+    }
+  } catch {
+    /* fall through */
+  }
+  return null;
+}
+
+async function main(): Promise<number> {
+  const args = parseArgs(process.argv.slice(2));
+  const runtime = (await tryLoadRealRuntime()) ?? makeStubRuntime();
+  const out: ReturnType<typeof summarizeResult>[] = [];
+
+  for (const deviceId of args.deviceIds) {
+    const device = getProfile(deviceId);
+    for (const rung of args.rungs as CanonicalRung[]) {
+      const scene = generateScene({ elements: rung, name: `canonical-${rung}` });
+      process.stdout.write(`[bench] ${deviceId} × ${scene.name} ...\n`);
+      const result = await runBench(scene, runtime, {
+        frames: args.frames,
+        warmupFrames: args.warmup,
+        device,
+      });
+      out.push(summarizeResult(result));
+    }
+  }
+
+  const outPath = resolve(args.out);
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, `${JSON.stringify(out, null, 2)}\n`);
+  process.stdout.write(`[bench] wrote ${out.length} result(s) to ${outPath}\n`);
+  return 0;
+}
+
+main()
+  .then((code) => process.exit(code))
+  .catch((err) => {
+    process.stderr.write(`[bench] error: ${(err as Error).stack ?? String(err)}\n`);
+    process.exit(1);
+  });

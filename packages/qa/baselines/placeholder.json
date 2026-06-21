@@ -1,0 +1,12 @@
+[
+  {
+    "_comment": "Placeholder baseline. Replace per device after the first green CI run.",
+    "sceneName": "canonical-100",
+    "deviceId": "desktop-chrome",
+    "fps":     { "avg": 60,  "min": 58,  "max": 60 },
+    "cpuMs":   { "p50": 3.0, "p95": 4.0, "p99": 4.5, "avg": 3.2 },
+    "gpuMs":   { "p50": 1.5, "p95": 2.0, "p99": 2.5, "avg": 1.6 },
+    "totalMs": { "p50": 4.5, "p95": 6.0, "p99": 7.0, "avg": 4.8 },
+    "gcPauses": 0
+  }
+]

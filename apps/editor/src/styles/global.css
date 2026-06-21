@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+@import '@s2d/editor-ui/theme.css';
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--s2d-bg-0);
+  color: var(--s2d-text-1);
+  overflow: hidden;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}

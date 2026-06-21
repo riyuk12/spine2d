@@ -1,0 +1,95 @@
+{
+  "name": "@s2d/qa",
+  "version": "0.0.0",
+  "description": "Shared testing, golden-image, fuzz, and performance harness for spine2d.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "s2d-bench": "./bin/s2d-bench",
+    "s2d-perf-gate": "./dist/ci/perf-gate.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vitest.shared": {
+      "types": "./vitest.shared.d.ts",
+      "import": "./vitest.shared.js"
+    },
+    "./playwright.config": {
+      "import": "./playwright.config.js"
+    },
+    "./golden": {
+      "types": "./dist/golden/index.d.ts",
+      "import": "./dist/golden/index.js"
+    },
+    "./perf": {
+      "types": "./dist/perf/index.d.ts",
+      "import": "./dist/perf/index.js"
+    },
+    "./fuzz": {
+      "types": "./dist/fuzz/index.d.ts",
+      "import": "./dist/fuzz/index.js"
+    },
+    "./fixtures": {
+      "types": "./dist/fixtures/index.d.ts",
+      "import": "./dist/fixtures/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin",
+    "baselines",
+    "vitest.shared.ts",
+    "vitest.shared.js",
+    "playwright.config.ts",
+    "CONTRACT.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "e2e": "playwright test",
+    "e2e:headed": "playwright test --headed",
+    "e2e:install": "playwright install chromium",
+    "e2e:update-snapshots": "playwright test --update-snapshots",
+    "bench": "node ./bin/s2d-bench",
+    "perf-gate": "node ./dist/ci/perf-gate.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.7.0",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "pixelmatch": "^6.0.0",
+    "pngjs": "^7.0.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  },
+  "dependencies": {
+    "@s2d/animation": "workspace:*",
+    "@s2d/assets": "workspace:*",
+    "@s2d/document": "workspace:*",
+    "@s2d/editor-ui": "workspace:*",
+    "@s2d/export": "workspace:*",
+    "@s2d/format": "workspace:*",
+    "@s2d/math": "workspace:*",
+    "@s2d/mesh": "workspace:*",
+    "@s2d/renderer": "workspace:*",
+    "@s2d/runtime": "workspace:*",
+    "@s2d/skeleton": "workspace:*",
+    "@s2d/skinning": "workspace:*",
+    "@s2d/state-machine": "workspace:*",
+    "@s2d/timeline": "workspace:*",
+    "@s2d/viewport": "workspace:*"
+  }
+}

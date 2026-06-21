@@ -1,0 +1,43 @@
+{
+  "name": "@s2d/document",
+  "version": "0.0.0",
+  "description": "Document model, command pattern, undo/redo, and persistence for the spine2d motion-graphics editor.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./persistence/indexeddb": {
+      "types": "./dist/persistence/indexeddb.d.ts",
+      "import": "./dist/persistence/indexeddb.js"
+    },
+    "./persistence/file-system": {
+      "types": "./dist/persistence/file-system.d.ts",
+      "import": "./dist/persistence/file-system.js"
+    }
+  },
+  "files": ["dist", "CONTRACT.md", "README.md"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "immer": "^10.1.1",
+    "dexie": "^4.0.10",
+    "nanoid": "^5.0.9"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "tsup": "^8.3.5",
+    "vitest": "^2.1.4"
+  }
+}

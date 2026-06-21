@@ -1,0 +1,328 @@
+/* spine2d editor-ui theme tokens
+ * Three themes: dark (default), light, hc (high-contrast).
+ * Density modifiers: [data-density="comfortable" | "compact"]
+ *
+ * Token audit: every --s2d-* custom property that appears in panel/widget
+ * source must have a value in all three theme blocks. Tokens defined once
+ * (spacing, typography, layout, motion, elevation, z-stack) live in the
+ * shared :root block below.
+ */
+
+:root,
+[data-theme='dark'] {
+  /* Surfaces */
+  --s2d-bg-0: #0c0d10;
+  --s2d-bg-1: #15171c;
+  --s2d-bg-2: #1c1f26;
+  --s2d-bg-3: #252934;
+  --s2d-bg-hover: #2d323e;
+  --s2d-bg-active: #353b49;
+
+  /* Borders */
+  --s2d-border-1: #232732;
+  --s2d-border-2: #2e3340;
+  --s2d-border-strong: #3a4051;
+
+  /* Text */
+  --s2d-text-1: #e6e8ee;
+  --s2d-text-2: #a8aebc;
+  --s2d-text-3: #6c7384;
+  --s2d-text-disabled: #4a4f5c;
+
+  /* Accent */
+  --s2d-accent: #6e7bff;
+  --s2d-accent-hover: #8590ff;
+  --s2d-accent-bg: rgba(110, 123, 255, 0.16);
+  --s2d-accent-text: #b6beff;
+
+  /* Status */
+  --s2d-success: #4ade80;
+  --s2d-warn: #facc15;
+  --s2d-error: #f87171;
+  --s2d-info: #60a5fa;
+
+  /* Selection */
+  --s2d-select: #ff8a3d;
+  --s2d-select-bg: rgba(255, 138, 61, 0.18);
+
+  /* Focus ring */
+  --s2d-focus-ring: #6e7bff;
+  --s2d-focus-ring-bg: rgba(110, 123, 255, 0.28);
+
+  /* Tool/gizmo colors */
+  --s2d-bone: #ffd166;
+  --s2d-mesh: #06d6a0;
+  --s2d-weight: #ef476f;
+  --s2d-ik: #b388ff;
+
+  color-scheme: dark;
+}
+
+/* Light theme — Figma-style soft neutrals, not "inverted dark". */
+[data-theme='light'] {
+  /* Surfaces — slightly cool neutral whites with subtle layering. */
+  --s2d-bg-0: #f4f5f8;
+  --s2d-bg-1: #ffffff;
+  --s2d-bg-2: #fafbfc;
+  --s2d-bg-3: #eef0f4;
+  --s2d-bg-hover: #e6e9ef;
+  --s2d-bg-active: #d6dbe5;
+
+  /* Borders — light but visible against bg-1. */
+  --s2d-border-1: #e5e7ec;
+  --s2d-border-2: #d1d5dd;
+  --s2d-border-strong: #9ea4b0;
+
+  /* Text — WCAG AA on bg-1. */
+  --s2d-text-1: #14161b;
+  --s2d-text-2: #4a505c;
+  --s2d-text-3: #6b7280;
+  --s2d-text-disabled: #b4b9c2;
+
+  /* Accent — Figma blue, slightly darker so it pops on white. */
+  --s2d-accent: #2b5bff;
+  --s2d-accent-hover: #1c4cf0;
+  --s2d-accent-bg: rgba(43, 91, 255, 0.10);
+  --s2d-accent-text: #1a3fd0;
+
+  /* Status — desaturated for light surfaces; still distinguishable. */
+  --s2d-success: #16a34a;
+  --s2d-warn: #b45309;
+  --s2d-error: #dc2626;
+  --s2d-info: #2563eb;
+
+  /* Selection — keep warm to mirror dark theme semantics. */
+  --s2d-select: #ea580c;
+  --s2d-select-bg: rgba(234, 88, 12, 0.12);
+
+  /* Focus ring */
+  --s2d-focus-ring: #2b5bff;
+  --s2d-focus-ring-bg: rgba(43, 91, 255, 0.20);
+
+  /* Tool/gizmo colors — saturated enough to read on white. */
+  --s2d-bone: #d97706;
+  --s2d-mesh: #059669;
+  --s2d-weight: #be185d;
+  --s2d-ik: #7c3aed;
+
+  /* Softer shadows for light surfaces. */
+  --s2d-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --s2d-shadow-2: 0 4px 14px rgba(15, 23, 42, 0.10);
+  --s2d-shadow-3: 0 12px 32px rgba(15, 23, 42, 0.14);
+
+  color-scheme: light;
+}
+
+/* High-contrast — black/white/yellow accent, WCAG AAA-grade pairs. */
+[data-theme='hc'] {
+  /* Surfaces — pure black with subtle layering for panel separation. */
+  --s2d-bg-0: #000000;
+  --s2d-bg-1: #000000;
+  --s2d-bg-2: #0a0a0a;
+  --s2d-bg-3: #141414;
+  --s2d-bg-hover: #1f1f1f;
+  --s2d-bg-active: #2a2a2a;
+
+  /* Borders — bright white everywhere for crisp panel edges. */
+  --s2d-border-1: #ffffff;
+  --s2d-border-2: #ffffff;
+  --s2d-border-strong: #ffff00;
+
+  /* Text — full white on full black = 21:1 contrast (AAA). */
+  --s2d-text-1: #ffffff;
+  --s2d-text-2: #ffffff;
+  --s2d-text-3: #e6e6e6;
+  --s2d-text-disabled: #8a8a8a;
+
+  /* Accent — single yellow accent, easy to spot against b/w. */
+  --s2d-accent: #ffff00;
+  --s2d-accent-hover: #ffe066;
+  --s2d-accent-bg: rgba(255, 255, 0, 0.22);
+  --s2d-accent-text: #ffff00;
+
+  /* Status — bright primary hues, no desaturation. */
+  --s2d-success: #00ff66;
+  --s2d-warn: #ffcc00;
+  --s2d-error: #ff4d4d;
+  --s2d-info: #66e0ff;
+
+  /* Selection */
+  --s2d-select: #ffaa33;
+  --s2d-select-bg: rgba(255, 170, 51, 0.30);
+
+  /* Focus ring — extra-thick yellow ring is provided below. */
+  --s2d-focus-ring: #ffff00;
+  --s2d-focus-ring-bg: rgba(255, 255, 0, 0.35);
+
+  /* Tool/gizmo colors — distinct primary hues. */
+  --s2d-bone: #ffff00;
+  --s2d-mesh: #00ff66;
+  --s2d-weight: #ff4d4d;
+  --s2d-ik: #66e0ff;
+
+  /* Sharper shadows so popovers separate from panels on pure black. */
+  --s2d-shadow-1: 0 0 0 1px #ffffff;
+  --s2d-shadow-2: 0 0 0 1px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.8);
+  --s2d-shadow-3: 0 0 0 2px #ffff00, 0 12px 32px rgba(0, 0, 0, 0.9);
+
+  color-scheme: dark;
+}
+
+/* Spacing — base scale */
+:root {
+  --s2d-space-0: 0;
+  --s2d-space-1: 2px;
+  --s2d-space-2: 4px;
+  --s2d-space-3: 6px;
+  --s2d-space-4: 8px;
+  --s2d-space-5: 12px;
+  --s2d-space-6: 16px;
+  --s2d-space-7: 20px;
+  --s2d-space-8: 24px;
+  --s2d-space-10: 32px;
+  --s2d-space-12: 40px;
+
+  /* Radii */
+  --s2d-radius-1: 3px;
+  --s2d-radius-2: 5px;
+  --s2d-radius-3: 8px;
+  --s2d-radius-4: 12px;
+  --s2d-radius-pill: 999px;
+
+  /* Typography */
+  --s2d-font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --s2d-font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --s2d-fs-xs: 10px;
+  --s2d-fs-sm: 11px;
+  --s2d-fs-md: 12px;
+  --s2d-fs-lg: 13px;
+  --s2d-fs-xl: 15px;
+  --s2d-lh-tight: 1.25;
+  --s2d-lh-normal: 1.45;
+  --s2d-fw-regular: 400;
+  --s2d-fw-medium: 500;
+  --s2d-fw-bold: 600;
+
+  /* Layout */
+  --s2d-topbar-h: 36px;
+  --s2d-statusbar-h: 22px;
+  --s2d-tools-w: 44px;
+  --s2d-row-h: 24px;
+  --s2d-control-h: 22px;
+
+  /* Motion */
+  --s2d-dur-instant: 60ms;
+  --s2d-dur-quick: 120ms;
+  --s2d-dur-base: 180ms;
+  --s2d-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Elevation (default for dark; overridden per-theme above) */
+  --s2d-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --s2d-shadow-2: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --s2d-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.6);
+
+  /* Z-stack */
+  --s2d-z-base: 0;
+  --s2d-z-panel: 10;
+  --s2d-z-overlay: 100;
+  --s2d-z-popover: 200;
+  --s2d-z-modal: 1000;
+  --s2d-z-toast: 2000;
+  --s2d-z-tooltip: 3000;
+}
+
+/* Density: comfortable (default) */
+:root,
+[data-density='comfortable'] {
+  --s2d-density: 1;
+  --s2d-row-h: 26px;
+  --s2d-control-h: 24px;
+  --s2d-topbar-h: 38px;
+  --s2d-statusbar-h: 24px;
+  --s2d-pad-x: 10px;
+  --s2d-pad-y: 6px;
+}
+
+[data-density='compact'] {
+  --s2d-density: 0;
+  --s2d-row-h: 20px;
+  --s2d-control-h: 20px;
+  --s2d-topbar-h: 32px;
+  --s2d-statusbar-h: 20px;
+  --s2d-pad-x: 8px;
+  --s2d-pad-y: 3px;
+}
+
+/* Base reset specifically for editor surfaces */
+.s2d-root {
+  font-family: var(--s2d-font-sans);
+  font-size: var(--s2d-fs-md);
+  line-height: var(--s2d-lh-normal);
+  color: var(--s2d-text-1);
+  background: var(--s2d-bg-0);
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.s2d-root *,
+.s2d-root *::before,
+.s2d-root *::after {
+  box-sizing: border-box;
+}
+
+.s2d-root button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+.s2d-root input,
+.s2d-root textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.s2d-root input[type='text'],
+.s2d-root input[type='number'] {
+  user-select: text;
+}
+
+/* Scrollbars */
+.s2d-root ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.s2d-root ::-webkit-scrollbar-thumb {
+  background: var(--s2d-bg-3);
+  border-radius: var(--s2d-radius-pill);
+  border: 2px solid var(--s2d-bg-0);
+}
+.s2d-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--s2d-bg-hover);
+}
+.s2d-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Focus ring */
+.s2d-root :focus-visible {
+  outline: 2px solid var(--s2d-focus-ring, var(--s2d-accent));
+  outline-offset: 1px;
+  border-radius: var(--s2d-radius-1);
+}
+
+/* High-contrast: bolder focus ring + outlined controls. */
+[data-theme='hc'] .s2d-root :focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
+}

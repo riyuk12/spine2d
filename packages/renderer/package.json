@@ -1,0 +1,37 @@
+{
+  "name": "@s2d/renderer",
+  "version": "0.0.0",
+  "description": "WebGPU-first (WebGL2 fallback) renderer for skinned 2D meshes — spine2d.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./shaders/*": {
+      "import": "./dist/shaders/*"
+    }
+  },
+  "files": ["dist", "CONTRACT.md", "README.md"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@s2d/math": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "tsup": "^8.3.5",
+    "vitest": "^2.1.4",
+    "@webgpu/types": "^0.1.49"
+  }
+}

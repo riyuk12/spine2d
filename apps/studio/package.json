@@ -1,0 +1,19 @@
+{
+  "name": "@s2d/studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "spine2d studio — 2D skeletal animation editor (vanilla JS + WebGL2, forked from mmp)",
+  "scripts": {
+    "dev": "vite --port 5174 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 5174"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  },
+  "dependencies": {
+    "delaunator": "^5.1.0",
+    "earcut": "^3.0.2"
+  }
+}

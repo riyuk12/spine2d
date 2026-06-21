@@ -1,0 +1,51 @@
+{
+  "name": "@s2d/runtime",
+  "version": "0.0.0",
+  "description": "spine2d shippable embed-anywhere player. Loads .s2d files and renders them. Size budget: <30KB gz total (ESM core <20KB gz, +WebGL2-only fallback build).",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./webgl2-only": {
+      "types": "./dist/index-webgl2-only.d.ts",
+      "import": "./dist/index-webgl2-only.js"
+    },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "import": "./dist/headless.js"
+    }
+  },
+  "files": ["dist", "CONTRACT.md", "README.md"],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "size": "gzip -c dist/index.js | wc -c && gzip -c dist/index-webgl2-only.js | wc -c"
+  },
+  "dependencies": {
+    "@s2d/animation": "workspace:*",
+    "@s2d/format": "workspace:*",
+    "@s2d/math": "workspace:*",
+    "@s2d/renderer": "workspace:*",
+    "@s2d/skeleton": "workspace:*",
+    "@s2d/skinning": "workspace:*",
+    "@s2d/state-machine": "workspace:*"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.70",
+    "jsdom": "^25.0.0",
+    "terser": "^5.36.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

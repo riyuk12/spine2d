@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/math" },
+    { "path": "./packages/format" },
+    { "path": "./packages/renderer" },
+    { "path": "./packages/assets" },
+    { "path": "./packages/mesh" },
+    { "path": "./packages/skeleton" },
+    { "path": "./packages/skinning" },
+    { "path": "./packages/animation" },
+    { "path": "./packages/state-machine" },
+    { "path": "./packages/document" },
+    { "path": "./packages/editor-ui" },
+    { "path": "./packages/viewport" },
+    { "path": "./packages/timeline" },
+    { "path": "./packages/runtime" },
+    { "path": "./packages/export" },
+    { "path": "./packages/qa" }
+  ]
+}
